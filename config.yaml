@@ -1,0 +1,90 @@
+# Sortownik MVP — konfiguracja
+# Tryby: shape | color  (aliasy: shape_groups, color_only)
+
+mode: shape
+
+# Faza 0 (teraz): PC + USB, biurko, bez druku i bez serwa
+# Faza 1 (po Pi): camera.backend: picamera2
+desk_mode: true
+
+desk:
+  preview: true          # okno OpenCV (wymaga DISPLAY / lokalny monitor)
+  auto_stable: true      # auto-zapis gdy klocek stoi nieruchomo
+  stable_frames: 8
+  stable_area_tol: 0.08
+  cooldown_s: 1.2
+  show_both: true        # zawsze pokazuj kolor + kształt
+
+camera:
+  backend: opencv        # Faza 0: opencv | Faza 1: picamera2 | auto | mock
+  opencv_index: 0        # pierwsza kamera USB; spróbuj 1 jeśli zła
+  width: 640
+  height: 480
+  # Przy Picamera2 format RGB888 jest mapowany do OpenCV BGR w kodzie
+
+gpio:
+  servo_pin: 18          # BCM — PWM (GPIO18 / pin fizyczny 12) — Faza 2
+  button_pin: 17         # BCM — opcjonalny przycisk (do GND), pull-up
+  button_enabled: false
+
+servo:
+  disabled: true         # Faza 0/1: true; Faza 2 (divert): false
+  dry_run: true          # true = bez GPIO/Arduino (test na PC)
+  # Faza 2: PWM przez Arduino Leonardo (Andrzej ma) + osobne zasilanie serw
+
+  min_angle: 0
+  max_angle: 180
+  park_angle: 45         # pozycja start / odrzut
+  settle_s: 0.35
+  # Kąty rynny nad binami 0..3 (+ reject)
+  # MG90S typowo ~180° — skalibruj kąty nad środkami kubków
+  bin_angles:
+    0: 20
+    1: 70
+    2: 120
+    3: 170
+    reject: 45
+
+# Mapowanie etykieta → numer binu (4 biny + reject)
+bins:
+  shape:
+    small: 0
+    square: 1
+    rectangle: 2
+    round: 3
+    other: reject
+  color:
+    red: 0
+    blue: 1
+    yellow: 2
+    green: 3
+    other: reject
+    white: reject
+    black: reject
+    gray: reject
+    orange: 0            # blisko czerwonego — dostosuj
+
+vision:
+  min_contour_area: 500
+  bg_threshold: 200      # INV binary na białym stage; kalibruj
+  # Kształt (piksele przy 640×480 i Twojej wysokości kamery)
+  small_area: 2500
+  square_aspect_max: 1.25
+  rect_aspect_min: 1.45
+  round_circularity_min: 0.85   # kwadrat ~0.78; koło ~0.9+
+  # HSV OpenCV: H 0–179, S/V 0–255
+  color:
+    sat_gray_max: 50
+    val_white_min: 200
+    val_black_max: 60
+
+capture:
+  save: true
+  dir: captures
+  # Zapis pod późniejszy trening RTX: timestamp_label.jpg
+
+ml:
+  # Hak na LiteRT / ONNX później — na MVP wyłączone
+  enabled: false
+  model_path: null
+  labels_path: null
