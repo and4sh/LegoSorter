@@ -1,0 +1,13 @@
+# Wspólne (PC Windows / Linux i później Pi)
+numpy>=1.24
+opencv-python-headless>=4.8
+PyYAML>=6.0
+
+# Na Windows Faza 0 wystarczy powyższe (mock albo USB przez OpenCV).
+# Opcjonalnie okno podglądu OpenCV: zamień na opencv-python (nie -headless).
+#
+# Na Raspberry Pi OS — doinstaluj osobno (nie z PyPI / albo z apt):
+#   sudo apt install python3-picamera2 python3-opencv python3-gpiozero
+#
+# Serwa (Faza 2): Arduino Leonardo jako warstwa PWM — nie jest w tym pip.
+# Picamera2 działa tylko na Pi z kamerą CSI — na PC: camera.backend opencv|mock.
